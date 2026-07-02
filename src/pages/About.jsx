@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import aboutBg from '../assets/hero-bgg.jpg'; 
 
-
 function About() {
   const coreValues = [
     {
@@ -38,7 +37,7 @@ function About() {
             Redefining Clean, <br />Elevating Lifestyles
           </h1>
           <p className="text-slate-700 text-base md:text-lg font-bold max-w-xl mx-auto leading-relaxed">
-            clean is built on a simple promise: providing pristine spaces through reliable, world-class professional cleaning solutions.
+            CLEAN is built on a simple promise: providing pristine spaces through reliable, world-class professional cleaning solutions.
           </p>
         </div>
       </section>
@@ -58,7 +57,7 @@ function About() {
               </div>
               
               <p className="text-slate-800 text-sm md:text-base leading-relaxed font-bold">
-                At GKLEEN, we understand that a clean environment is vital for health, productivity, and mental clarity. Whether it’s a bustling commercial office space or a cozy family apartment, we treat every job with elite precision.
+                At CLEAN, we understand that a clean environment is vital for health, productivity, and mental clarity. Whether it’s a bustling commercial office space or a cozy family apartment, we treat every job with elite precision.
               </p>
               
               <p className="text-slate-700 text-sm leading-relaxed font-medium">
@@ -107,7 +106,7 @@ function About() {
       <section className="max-w-7xl mx-auto px-4 md:px-8 py-12">
         <div className="text-center max-w-xl mx-auto mb-12 space-y-2 bg-white/80 p-4 rounded-2xl border border-white/40 shadow-md">
           <h2 className="text-xs font-bold uppercase tracking-wider text-indigo-600">What Drives Us</h2>
-          <h3 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">The Principles behind GKLEEN</h3>
+          <h3 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">The Principles behind CLEAN</h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

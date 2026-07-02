@@ -5,14 +5,24 @@ import bgImg from '../assets/hero-bgg.jpg';
 function BookNow() {
   const location = useLocation();
 
-  // 1. STATE CONFIGURATION
+  // 1. DATE & CALENDAR CONFIGURATION UTILITIES
+  const monthsList = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+  const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  // Track the currently viewed month/year context (initialized to May 2026 baseline)
+  const [viewDate, setViewDate] = useState(new Date(2026, 4, 1)); 
+
+  // 2. STATE CONFIGURATION
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
     service: 'Standard Cleaning',
     homeSize: '2-3 Bedrooms',
     frequency: 'One-time',
-    selectedDate: 'Wed, May 27, 2026', // Initial image baseline
+    selectedDate: 'Wed, May 27, 2026', // Current selection baseline
     selectedTime: '9:00 AM'
   });
 
@@ -26,16 +36,41 @@ function BookNow() {
     }
   }, [location.state]);
 
-  // Dynamic Calendar Data matching image configuration
-  const calendarDays = [
-    { dayName: 'Sun', dateNum: '24', fullDate: 'Sun, May 24, 2026' },
-    { dayName: 'Mon', dateNum: '25', fullDate: 'Mon, May 25, 2026' },
-    { dayName: 'Tue', dateNum: '26', fullDate: 'Tue, May 26, 2026' },
-    { dayName: 'Wed', dateNum: '27', fullDate: 'Wed, May 27, 2026' },
-    { dayName: 'Thu', dateNum: '28', fullDate: 'Thu, May 28, 2026' },
-    { dayName: 'Fri', dateNum: '29', fullDate: 'Fri, May 29, 2026' },
-    { dayName: 'Sat', dateNum: '30', fullDate: 'Sat, May 30, 2026' },
-  ];
+  // 3. DYNAMIC CALENDAR GENERATION ENGINE
+  const currentYear = viewDate.getFullYear();
+  const currentMonthIdx = viewDate.getMonth();
+
+  // Get total days in the active month & the weekday index the month starts on
+  const daysInMonth = new Date(currentYear, currentMonthIdx + 1, 0).getDate();
+  const startDayOfWeek = new Date(currentYear, currentMonthIdx, 1).getDay();
+
+  const calendarCells = [];
+
+  // Add blank placeholders to offset grid alignment based on starting weekday
+  for (let i = 0; i < startDayOfWeek; i++) {
+    calendarCells.push(null);
+  }
+
+  // Populate actual active calendar days
+  for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+    const dayDateObj = new Date(currentYear, currentMonthIdx, dayNum);
+    const dayName = daysOfWeek[dayDateObj.getDay()];
+    const fullDateString = `${dayName}, ${monthsList[currentMonthIdx].slice(0, 3)} ${dayNum}, ${currentYear}`;
+    
+    calendarCells.push({
+      dateNum: dayNum,
+      fullDate: fullDateString
+    });
+  }
+
+  // Navigation handlers
+  const handlePrevMonth = () => {
+    setViewDate(new Date(currentYear, currentMonthIdx - 1, 1));
+  };
+
+  const handleNextMonth = () => {
+    setViewDate(new Date(currentYear, currentMonthIdx + 1, 1));
+  };
 
   // Time Slots Split by Time of Day
   const morningSlots = ['8:00 AM', '9:00 AM', '10:00 AM', '11:00 AM'];
@@ -44,10 +79,10 @@ function BookNow() {
 
   // Base pricing calculator matching layout mockup context
   const getPrice = () => {
-    if (formData.service.includes('Deep')) return '$189.00';
-    if (formData.service.includes('Move-Out')) return '$249.00';
-    if (formData.service.includes('Office')) return '$299.00';
-    return '$129.00'; // Default Baseline shown in image
+    if (formData.service.includes('Deep')) return '$000.00';
+    if (formData.service.includes('Move-Out')) return '$000.00';
+    if (formData.service.includes('Office')) return '$000.00';
+    return '$000.00';
   };
 
   const handleInputChange = (e) => {
@@ -70,7 +105,6 @@ function BookNow() {
       return;
     }
     
-    // Format dispatch text message
     const message = `✨ *New GKLEEN Booking Request* ✨\n
 👤 *Customer Name:* ${formData.name}
 📞 *Phone Number:* ${formData.phone}
@@ -81,10 +115,9 @@ function BookNow() {
 ⏰ *Selected Time:* ${formData.selectedTime}
 💵 *Estimated Total:* ${getPrice()}`;
 
-    const whatsappNumber = "2348103133944"; // Formatted correctly without spaces or special symbols
+    const whatsappNumber = "234800000000"; // Replace with your actual WhatsApp number
     const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
     
-    // Launches single-threaded messaging layer explicitly
     window.open(whatsappUrl, '_blank');
   };
 
@@ -104,12 +137,8 @@ function BookNow() {
         {/* Form Layout System Split */}
         <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
-          {/* ========================================== */}
           {/* COLUMN 1: LEFT CONTROLS (4 Columns Wide) */}
-          {/* ========================================== */}
           <div className="lg:col-span-4 space-y-5 bg-slate-50/60 p-5 rounded-2xl border border-slate-100">
-            
-            {/* User Input: Full Name */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Full Name</label>
               <input 
@@ -123,7 +152,6 @@ function BookNow() {
               />
             </div>
 
-            {/* User Input: Phone Number */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Phone Number</label>
               <input 
@@ -137,7 +165,6 @@ function BookNow() {
               />
             </div>
 
-            {/* Selector: Service Type */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Service Type</label>
               <select 
@@ -153,7 +180,6 @@ function BookNow() {
               </select>
             </div>
 
-            {/* Selector: Home Size */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Home Size</label>
               <select 
@@ -169,7 +195,6 @@ function BookNow() {
               </select>
             </div>
 
-            {/* Selector: Frequency */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Frequency</label>
               <select 
@@ -186,37 +211,59 @@ function BookNow() {
             </div>
           </div>
 
-          {/* ========================================== */}
           {/* COLUMN 2: THE CALENDAR & TIMESLOT SCHEDULER */}
-          {/* ========================================== */}
           <div className="lg:col-span-5 space-y-8">
             
-            {/* Horizontal Month Header View */}
+            {/* Dynamic Month Header View */}
             <div>
               <div className="flex items-center justify-between mb-4">
-                <span className="font-extrabold text-slate-800 text-base">May 2026</span>
-                <div className="flex gap-2 text-slate-400 text-xs">
-                  <span className="cursor-pointer hover:text-slate-900">‹</span>
-                  <span className="cursor-pointer hover:text-slate-900">›</span>
+                <span className="font-extrabold text-slate-800 text-base">
+                  {monthsList[currentMonthIdx]} {currentYear}
+                </span>
+                <div className="flex gap-4 text-slate-500 text-lg select-none">
+                  <span 
+                    onClick={handlePrevMonth} 
+                    className="cursor-pointer hover:text-slate-950 font-bold transition-all px-2 py-0.5 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200"
+                  >
+                    ‹
+                  </span>
+                  <span 
+                    onClick={handleNextMonth} 
+                    className="cursor-pointer hover:text-slate-950 font-bold transition-all px-2 py-0.5 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200"
+                  >
+                    ›
+                  </span>
                 </div>
               </div>
 
-              {/* Day Selection Strip Bar */}
+              {/* Day Labels Sub-Header */}
+              <div className="grid grid-cols-7 gap-1.5 text-center mb-2">
+                {daysOfWeek.map((day) => (
+                  <span key={day} className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
+                    {day}
+                  </span>
+                ))}
+              </div>
+
+              {/* Dynamic Grid Layout */}
               <div className="grid grid-cols-7 gap-1.5 text-center">
-                {calendarDays.map((item) => {
+                {calendarCells.map((item, index) => {
+                  if (item === null) {
+                    return <div key={`empty-${index}`} className="w-full aspect-square" />;
+                  }
+
                   const isSelected = formData.selectedDate === item.fullDate;
                   return (
                     <div 
-                      key={item.dateNum}
+                      key={`day-${item.dateNum}`}
                       onClick={() => selectDate(item.fullDate)}
-                      className={`py-2.5 rounded-xl cursor-pointer transition flex flex-col justify-center items-center ${
+                      className={`w-full aspect-square rounded-xl cursor-pointer transition flex flex-col justify-center items-center border text-sm font-bold ${
                         isSelected 
-                          ? 'bg-indigo-600 text-white font-bold shadow-md shadow-indigo-600/20' 
-                          : 'bg-slate-50 text-slate-800 hover:bg-slate-100 border border-slate-100'
+                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-600/20' 
+                          : 'bg-slate-50 text-slate-800 hover:bg-slate-100 border-slate-100'
                       }`}
                     >
-                      <span className="text-[10px] uppercase opacity-75">{item.dayName}</span>
-                      <span className="text-base font-bold mt-0.5">{item.dateNum}</span>
+                      <span>{item.dateNum}</span>
                     </div>
                   );
                 })}
@@ -225,7 +272,6 @@ function BookNow() {
 
             {/* Time Slot Dividers */}
             <div className="space-y-6">
-              
               {/* MORNING CHIPS */}
               <div>
                 <span className="block text-xs font-bold tracking-wide text-slate-400 uppercase mb-2.5">Morning <span className="normal-case font-normal">(8AM - 12PM)</span></span>
@@ -288,7 +334,6 @@ function BookNow() {
                   ))}
                 </div>
               </div>
-
             </div>
 
             <p className="text-[11px] text-gray-400 text-center italic">
@@ -296,9 +341,7 @@ function BookNow() {
             </p>
           </div>
 
-          {/* ========================================== */}
           {/* COLUMN 3: LIVE SIDEBAR SUMMARY (3 Columns Wide) */}
-          {/* ========================================== */}
           <div className="lg:col-span-3">
             <div className="bg-slate-50 border border-slate-100 rounded-2xl p-5 sticky top-28 flex flex-col justify-between h-full min-h-[380px]">
               <div>
@@ -306,7 +349,6 @@ function BookNow() {
                   Your Selected Cleaning
                 </h3>
 
-                {/* Info Blocks Grid Stack */}
                 <div className="space-y-3.5 text-xs text-slate-700">
                   <div className="flex items-start gap-2">
                     <span className="text-base text-indigo-500">🧹</span>
@@ -342,7 +384,6 @@ function BookNow() {
                 </div>
               </div>
 
-              {/* Total Summary Footer Block */}
               <div className="mt-6 pt-4 border-t border-slate-200">
                 <div className="flex items-baseline justify-between mb-4">
                   <span className="text-xs font-bold text-slate-500">Total</span>

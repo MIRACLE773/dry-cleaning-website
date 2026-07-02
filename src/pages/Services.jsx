@@ -68,7 +68,7 @@ function Services() {
   const handleDryCleaningSubmit = (e) => {
     e.preventDefault();
     const whatsappMessage = `✨ *GKLEEN Dry Cleaning Pick Up* ✨\n\n📍 *Pick-up Location:* ${locationInput}\n📦 *Service:* Dry Cleaning Pick Up Request`;
-    const whatsappNumber = "2348103133944"; // Replace with your exact WhatsApp phone number
+    const whatsappNumber = "234810000000"; // Replace with your exact WhatsApp phone number
     const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`;
     
     window.open(whatsappUrl, '_blank');
